@@ -23,3 +23,6 @@ logs/
 *.log
 tmp/
 temp/
+
+# Backup exportado pelo site
+takefilme-backup*.json

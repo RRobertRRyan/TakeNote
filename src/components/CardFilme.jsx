@@ -1,22 +1,18 @@
 import { Link } from 'react-router-dom';
+import { enderecoDoFilme } from '../services/filmes.js';
 import BotoesStatus from './BotoesStatus.jsx';
-import EstrelasAvaliacao from './EstrelasAvaliacao.jsx';
+import NotaFilme from './NotaFilme.jsx';
 import Poster from './Poster.jsx';
 
 export default function CardFilme({ filme, onAtualizar }) {
   return (
     <article className="card-filme">
-      <Link to={`/filmes/${filme.id}`} className="card-link">
-        <Poster filme={filme} />
+      <Link to={enderecoDoFilme(filme)} className="card-link">
+        <Poster filme={filme} comAno />
         <h3>{filme.titulo}</h3>
       </Link>
-      <p className="card-meta">{filme.ano}, {filme.genero}</p>
-      <p className="card-nota">
-        <EstrelasAvaliacao nota={filme.media} />
-        {filme.totalAvaliacoes > 0 && (
-          <span>{filme.media.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} ({filme.totalAvaliacoes})</span>
-        )}
-      </p>
+      <p className="card-meta">{[filme.ano, filme.genero].filter(Boolean).join(', ')}</p>
+      <NotaFilme filme={filme} />
       <BotoesStatus filme={filme} onAtualizar={onAtualizar} />
     </article>
   );

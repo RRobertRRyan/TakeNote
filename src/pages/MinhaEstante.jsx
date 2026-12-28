@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import BotaoSorteador from '../components/BotaoSorteador.jsx';
-import CardFilme from '../components/CardFilme.jsx';
 import EntradaDiario from '../components/EntradaDiario.jsx';
+import GradeFilmes from '../components/GradeFilmes.jsx';
 import { useUsuario } from '../context/UsuarioContext.jsx';
 import { STATUS, buscarDiario, buscarEstante } from '../services/api.js';
+import { trocarFilme } from '../services/filmes.js';
 
 const ABAS = { ...STATUS, DIARIO: 'Diário' };
 
@@ -37,7 +38,7 @@ export default function MinhaEstante() {
 
   // Quem perdeu o status desta aba sai da tela
   const atualizar = (novo) =>
-    setItens((atuais) => atuais.map((f) => (f.id === novo.id ? novo : f)).filter((f) => f.status.includes(aba)));
+    setItens((atuais) => trocarFilme(atuais, novo).filter((f) => f.status.includes(aba)));
 
   return (
     <>
@@ -73,9 +74,7 @@ export default function MinhaEstante() {
         </ul>
       )}
       {itens?.length > 0 && aba !== 'DIARIO' && (
-        <div className="grade">
-          {itens.map((filme) => <CardFilme key={filme.id} filme={filme} onAtualizar={atualizar} />)}
-        </div>
+        <GradeFilmes filmes={itens} onAtualizar={atualizar} />
       )}
     </>
   );

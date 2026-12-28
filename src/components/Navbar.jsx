@@ -9,7 +9,6 @@ export default function Navbar() {
         <Link to="/" className="navbar-marca">TakeFilme</Link>
         <NavLink to="/" end>Catálogo</NavLink>
         <NavLink to="/estante">Minha estante</NavLink>
-        {usuario && <NavLink to="/adicionar">Adicionar filme</NavLink>}
         <NavLink to="/perfil" className="navbar-perfil">{usuario ? usuario.nome : 'Entrar'}</NavLink>
       </nav>
     </header>

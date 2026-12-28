@@ -44,19 +44,100 @@
   color: var(--cor-sobre-cor);
 }
 
-.detalhes {
+/* Banner da página do filme */
+.banner {
+  --transicao: 130px; /* faixa final em que o escuro vira o fundo da página, sem texto em cima */
+  position: relative;
+  isolation: isolate;
+  margin: -32px calc(50% - 50vw) 8px; /* anula o espaçamento da .pagina e ocupa a largura toda */
+  overflow: hidden;
+  background: var(--cor-primaria-escura);
+}
+
+.banner-imagem {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-position: center;
+  background-size: cover;
+}
+
+.banner-desfocado {
+  inset: -30px;
+  filter: blur(18px);
+}
+
+.banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    rgb(var(--rgb-escuro) / 0.76),
+    rgb(var(--rgb-escuro) / 0.82) calc(100% - var(--transicao)),
+    var(--cor-fundo)
+  );
+}
+
+.banner-conteudo {
   display: grid;
   grid-template-columns: 260px 1fr;
-  gap: 32px;
-  margin-bottom: 40px;
+  align-items: start;
+  gap: 36px;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 48px 20px calc(var(--transicao) + 10px);
 }
 
-.detalhes > div > * + * {
-  margin-top: 12px;
+.banner .poster {
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.45);
 }
 
-.detalhes .sinopse {
+.banner-texto {
+  --cor-estrela: var(--cor-sobre-cor);
+  --cor-estrela-vazia: rgb(255 255 255 / 0.35);
+  color: var(--cor-sobre-cor);
+}
+
+.banner-texto > * + * {
+  margin-top: 14px;
+}
+
+.banner-texto :is(.card-meta, .card-nota) {
+  color: inherit;
+  font-size: 1rem;
+}
+
+.banner-texto .acoes-admin {
+  gap: 4px 20px;
+}
+
+.banner-texto .botao-texto {
+  color: inherit;
+}
+
+.banner-texto .sinopse {
   max-width: 62ch;
+}
+
+.banner-texto :is(.botao-status, .botao-favorito, .botao-neutro) {
+  border-color: transparent;
+}
+
+.banner-texto .botao-status:not([aria-pressed='true']) {
+  color: var(--cor-texto);
+}
+
+.banner-texto .erro {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--cor-superficie);
+}
+
+.banner :focus-visible {
+  outline-color: var(--cor-sobre-cor);
 }
 
 .painel {
@@ -72,54 +153,103 @@
   overflow-wrap: anywhere;
 }
 
-.alterar-senha {
+.painel-secao {
+  display: grid;
+  gap: 14px;
   margin-top: 28px;
   padding-top: 24px;
   border-top: 1px solid var(--cor-borda);
 }
 
-.busca-tmdb {
-  grid-template-columns: 1fr auto;
-  align-items: end;
+.titulo-secao {
+  margin: 36px 0 16px;
 }
 
-.resultados {
+.carregar-mais {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.falha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 20px;
+}
+
+.elenco,
+.galeria {
   display: grid;
-  gap: 12px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.resultado {
+.elenco {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+
+.elenco li {
   display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 18px;
-  padding: 14px;
-  background: var(--cor-superficie);
-  border-radius: 10px;
+  align-content: start;
+  line-height: 1.3;
 }
 
-.resultado .poster-vazio {
-  padding: 10px;
-  font-size: 1rem;
+.elenco img,
+.elenco-sem-foto {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  object-fit: cover;
 }
 
-.resultado > div > * + * {
-  margin-top: 6px;
+.elenco-sem-foto {
+  display: grid;
+  place-items: center;
+  background: var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: 2.5rem;
 }
 
-.resultado .resultado-sinopse {
-  display: -webkit-box;
-  max-width: 75ch;
-  margin-bottom: 12px;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+.galeria {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
 }
 
-.credito-tmdb {
-  margin-top: 32px;
+.galeria button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+
+.galeria img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: var(--cor-borda);
+  object-fit: cover;
+}
+
+.cena-ampliada {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: var(--cor-borda);
+  object-fit: contain;
+}
+
+.rodape {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px 32px;
   color: var(--cor-texto-suave);
   font-size: 0.88rem;
 }
@@ -130,11 +260,21 @@
     gap: 12px;
   }
 
-  .detalhes {
-    grid-template-columns: 1fr;
+  .galeria {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .detalhes .poster {
-    max-width: 200px;
+  .elenco {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .banner-conteudo {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 32px;
+  }
+
+  .banner .poster {
+    max-width: 190px;
   }
 }

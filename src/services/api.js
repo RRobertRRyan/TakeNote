@@ -39,26 +39,70 @@ export const sair = () => requisitar('/auth/logout', 'POST');
 export const alterarSenha = (dados) => requisitar('/auth/senha', 'PUT', dados);
 export const buscarUsuarioLogado = () => requisitar('/auth/eu');
 
-/** filtros: { titulo, genero, ano, status }; valores vazios são ignorados. */
-export function buscarFilmes(filtros = {}) {
-  const preenchidos = Object.entries(filtros).filter(([, valor]) => valor);
-  return requisitar(`/filmes?${new URLSearchParams(preenchidos)}`);
-}
+const parametros = (valores) => new URLSearchParams(Object.entries(valores).filter(([, valor]) => valor));
+
+/** Filmes salvos no banco. filtros: { titulo, genero, ano, status }; valores vazios são ignorados. */
+export const buscarFilmes = (filtros = {}) => requisitar(`/filmes?${parametros(filtros)}`);
 export const buscarFilme = (id) => requisitar(`/filmes/${id}`);
 export const buscarGeneros = () => requisitar('/filmes/generos');
 
 export const buscarEstante = (status) => requisitar(`/estante/${status}`);
 export const sortearFilme = () => requisitar('/estante/sorteio');
 
-/** Marca ou desmarca o filme e devolve a versão atualizada dele. */
-export const alternarStatus = (filme, status) =>
-  requisitar(`/estante/${status}/${filme.id}`, filme.status.includes(status) ? 'DELETE' : 'PUT');
+/**
+ * Marca ou desmarca o filme e devolve a versão atualizada dele.
+ * Um filme que só existe no TMDB (sem id) é salvo no banco nesse momento.
+ */
+export async function alternarStatus(filme, status) {
+  const novo = filme.id
+    ? await requisitar(`/estante/${status}/${filme.id}`, filme.status.includes(status) ? 'DELETE' : 'PUT')
+    : await requisitar(`/tmdb/filmes/${filme.tmdbId}/status/${status}`, 'PUT');
+  return { ...novo, notaTmdb: filme.notaTmdb };
+}
 
 export const buscarAvaliacoes = (filmeId) => requisitar(`/filmes/${filmeId}/avaliacoes`);
-export const salvarAvaliacao = (filmeId, dados) => requisitar(`/filmes/${filmeId}/avaliacao`, 'PUT', dados);
+/** Também salva o filme no banco, se ele só existir no TMDB. */
+export const salvarAvaliacao = (filme, dados) =>
+  requisitar(filme.id ? `/filmes/${filme.id}/avaliacao` : `/tmdb/filmes/${filme.tmdbId}/avaliacao`, 'PUT', dados);
 export const excluirAvaliacao = (filmeId) => requisitar(`/filmes/${filmeId}/avaliacao`, 'DELETE');
 export const buscarDiario = () => requisitar('/diario');
 
-/** Cada resultado: { filme, filmeId }; filmeId é nulo se o filme ainda não está no catálogo. */
-export const buscarNoTmdb = (titulo) => requisitar(`/tmdb/filmes?${new URLSearchParams({ titulo })}`);
-export const importarDoTmdb = (tmdbId) => requisitar(`/tmdb/filmes/${tmdbId}`, 'POST');
+/** Listas prontas do TMDB. As chaves são as mesmas do enum CategoriaFilme do back-end. */
+export const CATEGORIAS = {
+  EM_ALTA_SEMANA: 'Em alta na semana',
+  EM_ALTA_HOJE: 'Em alta hoje',
+  EM_CARTAZ: 'Em cartaz nos cinemas',
+  POPULARES: 'Populares',
+  MAIS_BEM_AVALIADOS: 'Mais bem avaliados',
+};
+
+/** Mesmas chaves do enum OrdemFilme do back-end. */
+export const ORDENS = {
+  POPULARIDADE: 'Popularidade',
+  NOTA: 'Melhor nota',
+  LANCAMENTO: 'Mais recentes',
+};
+
+/**
+ * Uma página do catálogo do TMDB: { filmes, pagina, totalPaginas }.
+ * Com título, faz uma busca; com gênero, ano ou ordem, filtra; sem nada, mostra a categoria.
+ */
+export function buscarCatalogo({ categoria, titulo, generoId, ano, ordem }, pagina) {
+  if (titulo) return requisitar(`/tmdb/busca?${parametros({ titulo, ano, pagina })}`);
+  if (generoId || ano || ordem) return requisitar(`/tmdb/descobrir?${parametros({ generoId, ano, ordem, pagina })}`);
+  return requisitar(`/tmdb/categorias/${categoria}?${parametros({ pagina })}`);
+}
+export const buscarGenerosTmdb = () => requisitar('/tmdb/generos');
+/** { filme, duracao, generos, credits: { cast }, images: { backdrops }, trailerUrl, similares } */
+export const buscarDetalhesTmdb = (tmdbId) => requisitar(`/tmdb/filmes/${tmdbId}`);
+export const sincronizarFilme = (tmdbId) => requisitar(`/tmdb/filmes/${tmdbId}/sincronizar`, 'POST');
+
+/** dados: { posterUrl, backdropUrl }; campo vazio remove a imagem. */
+export const salvarImagens = (filmeId, dados) => requisitar(`/filmes/${filmeId}/imagens`, 'PUT', dados);
+/** Liga os filmes salvos ao TMDB e busca as imagens que faltam. Devolve { atualizados, semImagem }. */
+export const completarImagens = () => requisitar('/tmdb/filmes/imagens', 'POST');
+
+/** Filmes salvos, listas e avaliações em um objeto JSON, sem dados da conta. */
+export const exportarBackup = () => requisitar('/backup');
+/** Soma o backup ao que já existe. Devolve { filmesNovos, filmesExistentes, avaliacoes }. */
+export const importarBackup = (backup) => requisitar('/backup', 'POST', backup);

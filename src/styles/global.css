@@ -13,6 +13,9 @@
   --cor-texto: #22282E;
   --cor-texto-suave: #4C565F;
   --cor-sobre-cor: #FFFFFF;
+  --rgb-escuro: 34 40 46; /* --cor-texto em RGB, para sobreposições transparentes */
+  --cor-estrela: var(--cor-primaria);
+  --cor-estrela-vazia: var(--cor-borda);
 
   --raio: 8px;
   --fonte: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
@@ -30,6 +33,7 @@ body {
   color: var(--cor-texto);
   font-family: var(--fonte);
   line-height: 1.5;
+  overflow-x: clip; /* o banner usa 100vw, que inclui a barra de rolagem */
 }
 
 h1,

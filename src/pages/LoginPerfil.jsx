@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Backup from '../components/Backup.jsx';
 import { useUsuario } from '../context/UsuarioContext.jsx';
-import { alterarSenha, entrar, sair } from '../services/api.js';
+import { alterarSenha, completarImagens, entrar, sair } from '../services/api.js';
 
 /** Mostra o perfil para quem está logado e o formulário de acesso para visitantes. */
 export default function LoginPerfil() {
@@ -31,8 +32,46 @@ function Perfil({ usuario, setUsuario }) {
         <Link to="/estante" className="botao">Minha estante</Link>
         <button type="button" className="botao botao-neutro" onClick={encerrar}>Sair</button>
       </div>
+      <ImagensDoCatalogo />
+      <Backup />
       <AlterarSenha />
     </section>
+  );
+}
+
+function ImagensDoCatalogo() {
+  const [buscando, setBuscando] = useState(false);
+  const [resultado, setResultado] = useState(null);
+  const [erro, setErro] = useState('');
+
+  async function buscar() {
+    setBuscando(true);
+    setResultado(null);
+    setErro('');
+    try {
+      setResultado(await completarImagens());
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setBuscando(false);
+    }
+  }
+
+  return (
+    <div className="painel-secao">
+      <h2>Imagens do catálogo</h2>
+      <p>Busca no TMDB o pôster e a imagem de fundo dos filmes salvos que ainda não têm.</p>
+      <button type="button" className="botao" disabled={buscando} onClick={buscar}>
+        {buscando ? 'Buscando...' : 'Buscar imagens'}
+      </button>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      {resultado && (
+        <p role="status">
+          Filmes atualizados: {resultado.atualizados}.
+          {resultado.semImagem.length > 0 && ` Ainda falta imagem em: ${resultado.semImagem.join(', ')}.`}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -64,7 +103,7 @@ function AlterarSenha() {
   }
 
   return (
-    <form className="formulario alterar-senha" onSubmit={enviar}>
+    <form className="formulario painel-secao" onSubmit={enviar}>
       <h2>Alterar senha</h2>
       <label>
         Senha atual

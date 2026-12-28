@@ -1,6 +1,5 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
-import AdicionarFilme from './pages/AdicionarFilme.jsx';
 import DetalhesFilme from './pages/DetalhesFilme.jsx';
 import Home from './pages/Home.jsx';
 import LoginPerfil from './pages/LoginPerfil.jsx';
@@ -14,7 +13,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/estante" element={<MinhaEstante />} />
-          <Route path="/adicionar" element={<AdicionarFilme />} />
+          <Route path="/tmdb/:tmdbId" element={<DetalhesFilme />} />
           <Route path="/filmes/:id" element={<DetalhesFilme />} />
           <Route path="/perfil" element={<LoginPerfil />} />
           <Route
@@ -23,6 +22,12 @@ export default function App() {
           />
         </Routes>
       </main>
+      <footer className="rodape">
+        <p>
+          Dados e imagens do <a href="https://www.themoviedb.org">TMDB</a>. Este produto usa a API do TMDB, mas não é
+          endossado nem certificado por ele.
+        </p>
+      </footer>
     </>
   );
 }

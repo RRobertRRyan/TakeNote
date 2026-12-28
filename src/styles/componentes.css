@@ -78,6 +78,29 @@
   background: var(--cor-fundo);
 }
 
+/* Botão que abre a escolha de arquivo; o campo some da vista, mas continua acessível pelo teclado */
+.botao-arquivo {
+  position: relative;
+  cursor: pointer;
+}
+
+.botao-arquivo input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.botao-arquivo:focus-within {
+  outline: 3px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.botao-arquivo:has(input:disabled) {
+  opacity: 0.6;
+}
+
 .botao-texto {
   padding: 4px 0;
   border: 0;
@@ -109,7 +132,7 @@
 .estrelas-desenho {
   position: relative;
   display: block;
-  color: var(--cor-borda);
+  color: var(--cor-estrela-vazia);
   white-space: nowrap;
 }
 
@@ -117,7 +140,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   overflow: hidden;
-  color: var(--cor-primaria);
+  color: var(--cor-estrela);
 }
 
 .estrelas-campo {
@@ -147,17 +170,30 @@
 
 /* Poster */
 .poster {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
-  object-fit: cover;
+  overflow: hidden;
   border-radius: 6px;
+  background: var(--cor-borda);
+}
+
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .poster-vazio {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: block;
+  height: 100%;
+  background: linear-gradient(160deg, var(--cor-primaria), var(--cor-primaria-escura) 60%, var(--cor-texto));
+}
+
+.poster-titulo {
+  display: block;
   padding: 16px;
   color: var(--cor-sobre-cor);
   font-size: 1.4rem;
@@ -166,14 +202,22 @@
   overflow-wrap: anywhere;
 }
 
-.poster-vazio small {
-  font-size: 0.95rem;
-  font-weight: 400;
+.poster-sem-capa {
+  display: block;
+  padding: 0 16px;
+  color: var(--cor-sobre-cor);
+  font-size: 0.9rem;
 }
 
-.poster-cor-0 { background: var(--cor-texto); }
-.poster-cor-1 { background: var(--cor-primaria-escura); }
-.poster-cor-2 { background: var(--cor-texto-suave); }
+/* O gradiente cobre só a base da capa, atrás do ano */
+.poster-ano {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 36px 14px 10px;
+  background: linear-gradient(transparent, rgb(var(--rgb-escuro) / 0.8));
+  color: var(--cor-sobre-cor);
+  font-weight: 600;
+}
 
 /* Card */
 .card-filme {
@@ -282,8 +326,12 @@
   color: var(--cor-texto);
 }
 
+.modal-largo {
+  width: min(1040px, calc(100vw - 32px));
+}
+
 .modal::backdrop {
-  background: rgb(34 40 46 / 0.6);
+  background: rgb(var(--rgb-escuro) / 0.6);
 }
 
 .modal h2 {
@@ -338,6 +386,26 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
+}
+
+.previa-imagens {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 12px;
+}
+
+.previa-imagens .poster-titulo {
+  padding: 8px;
+  font-size: 0.85rem;
+}
+
+.previa-imagens .poster-sem-capa {
+  padding: 0 8px;
+}
+
+.previa-fundo {
+  border-radius: 6px;
+  background: var(--cor-fundo) center / cover;
 }
 
 /* Mensagens */

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 
 /** <dialog> nativo: prende o foco e fecha com Esc. Renderize só quando estiver aberto. */
-export default function Modal({ titulo, onFechar, children }) {
+export default function Modal({ titulo, largo = false, onFechar, children }) {
   const ref = useRef(null);
   const tituloId = useId();
 
@@ -14,7 +14,7 @@ export default function Modal({ titulo, onFechar, children }) {
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={largo ? 'modal modal-largo' : 'modal'}
       aria-labelledby={tituloId}
       onCancel={(evento) => {
         evento.preventDefault();

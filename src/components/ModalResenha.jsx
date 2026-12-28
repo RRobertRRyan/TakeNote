@@ -26,7 +26,7 @@ export default function ModalResenha({ filme, avaliacao, onFechar, onSalvar }) {
     setSalvando(true);
     setErro('');
     try {
-      await salvarAvaliacao(filme.id, { nota, resenha, dataAssistido });
+      await salvarAvaliacao(filme, { nota, resenha, dataAssistido });
       onSalvar();
     } catch (e) {
       setErro(e.message);
