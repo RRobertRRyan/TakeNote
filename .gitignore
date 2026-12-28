@@ -1,0 +1,25 @@
+# Repete as regras criticas da raiz, para valer mesmo se esta pasta virar um repositorio proprio.
+
+# Dependencias, build e caches
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+.cache/
+.eslintcache
+*.tsbuildinfo
+
+# Configuracao local e segredos
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Logs e temporarios
+logs/
+*.log
+tmp/
+temp/
